@@ -32,7 +32,7 @@ function page(res) {
     '<title>WhatsApp API — QR Code</title>',
     '<style>body{font-family:system-ui,sans-serif;background:#111827;color:#f9fafb;display:grid;place-items:center;min-height:100vh;margin:0}main{width:min(92vw,420px);text-align:center;background:#1f2937;border-radius:18px;padding:28px;box-shadow:0 12px 40px #0006}h1{font-size:1.35rem;margin:0 0 8px}p{color:#9ca3af}#status{font-weight:700;color:#34d399;margin:18px 0}#qr{width:280px;height:280px;max-width:80vw;background:#fff;border-radius:12px;margin:18px auto;display:grid;place-items:center}#qr img{width:100%;border-radius:12px}</style>',
     '<main><h1>Conectar WhatsApp</h1><p>Abra WhatsApp → Aparelhos conectados → Conectar aparelho.</p><div id="status">Iniciando...</div><div id="qr">Aguardando QR Code</div></main>',
-    '<script>async function refresh(){const data=await fetch("/api/status",{cache:"no-store"}).then(r=>r.json());document.querySelector("#status").textContent=data.status;document.querySelector("#qr").innerHTML=data.qr?"<img alt=\"QR Code para conectar\" src=\""+data.qr+"\">":(data.status==="connected"?"WhatsApp conectado":"Aguardando QR Code")}refresh();setInterval(refresh,1500);</script></html>'
+    '<script>async function refresh(){const data=await fetch("/api/status",{cache:"no-store"}).then(r=>r.json());document.querySelector("#status").textContent=data.status;document.querySelector("#qr").innerHTML=data.qr?"<img alt=&quot;QR Code para conectar&quot; src=&quot;"+data.qr+"&quot;>":(data.status==="connected"?"WhatsApp conectado":"Aguardando QR Code")}refresh();setInterval(refresh,1500);</script></html>'
   ].forEach((line) => res.write(line));
   res.end();
 }
