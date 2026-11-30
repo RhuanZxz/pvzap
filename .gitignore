@@ -1,0 +1,4 @@
+.DS_Store
+whatsapp-api/node_modules/
+whatsapp-api/auth/
+whatsapp-api/.env

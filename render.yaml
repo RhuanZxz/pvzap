@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: pv-zap-whatsapp-api
+    runtime: node
+    rootDir: whatsapp-api
+    buildCommand: npm install
+    startCommand: npm start
+    plan: starter
+    envVars:
+      - key: AUTH_DIR
+        value: /var/data/auth
+    disk:
+      name: whatsapp-auth
+      mountPath: /var/data
+      sizeGB: 1
