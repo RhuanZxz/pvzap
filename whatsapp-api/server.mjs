@@ -66,11 +66,18 @@ async function connect() {
 
 async function profilePicture(phone) {
   if (!sock || status !== 'connected') return null;
-  const digits = String(phone || '').replace(/\D/g, '');
+  let digits = String(phone || '').replace(/\D/g, '');
   if (!digits) return null;
+  if (!digits.startsWith('55') && (digits.length === 10 || digits.length === 11)) {
+    digits = '55' + digits;
+  }
   try {
-    return await sock.profilePictureUrl(digits + '@s.whatsapp.net', 'image');
-  } catch {
+    const matches = await sock.onWhatsApp(digits);
+    const jid = matches?.find((match) => match.exists)?.jid;
+    if (!jid) return null;
+    return await sock.profilePictureUrl(jid, 'image');
+  } catch (error) {
+    logger.error({ error, phone: digits }, 'Failed to fetch WhatsApp profile picture');
     return null;
   }
 }
