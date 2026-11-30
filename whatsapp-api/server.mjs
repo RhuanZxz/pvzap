@@ -82,6 +82,29 @@ async function profilePicture(phone) {
   }
 }
 
+async function sendProfilePicture(phone, res) {
+  const imageUrl = await profilePicture(phone);
+  if (!imageUrl) return json(res, 404, { error: 'Profile picture unavailable' });
+
+  try {
+    const image = await fetch(imageUrl);
+    const contentType = image.headers.get('content-type') || 'image/jpeg';
+    if (!image.ok || !contentType.startsWith('image/')) {
+      return json(res, 502, { error: 'Could not retrieve profile picture' });
+    }
+
+    res.writeHead(200, {
+      'Content-Type': contentType,
+      'Content-Disposition': 'inline',
+      'Access-Control-Allow-Origin': '*',
+      'Cache-Control': 'no-store'
+    });
+    res.end(Buffer.from(await image.arrayBuffer()));
+  } catch {
+    json(res, 502, { error: 'Could not retrieve profile picture' });
+  }
+}
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   if (req.method === 'GET' && url.pathname === '/') return page(res);
@@ -93,6 +116,9 @@ const server = http.createServer(async (req, res) => {
   }
   if (req.method === 'GET' && url.pathname === '/api/profile-picture') {
     return json(res, 200, { urlImage: await profilePicture(url.searchParams.get('phone')) });
+  }
+  if (req.method === 'GET' && url.pathname === '/api/profile-picture/image') {
+    return sendProfilePicture(url.searchParams.get('phone'), res);
   }
   json(res, 404, { error: 'Not found' });
 });
