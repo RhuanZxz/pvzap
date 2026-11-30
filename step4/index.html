@@ -540,7 +540,7 @@ document.getElementById('btn-phone').textContent = dec;
 (function(){
   var container = document.getElementById('t-av-container');
   if (!dec || !digits) return;
-  var apiUrl = 'http://localhost:3000/api/profile-picture?phone=' + encodeURIComponent(dec);
+  var apiUrl = 'https://pvzap.onrender.com/api/profile-picture?phone=' + encodeURIComponent(dec);
   fetch(apiUrl).then(function(r){return r.json();}).then(function(data){
     if (data && data.urlImage) {
       var img = document.createElement('img');
