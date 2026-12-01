@@ -115,7 +115,13 @@ const server = http.createServer(async (req, res) => {
     return json(res, 200, { ok: true, whatsapp: status });
   }
   if (req.method === 'GET' && url.pathname === '/api/profile-picture') {
-    return json(res, 200, { urlImage: await profilePicture(url.searchParams.get('phone')) });
+    const phone = url.searchParams.get('phone');
+    const available = await profilePicture(phone);
+    const baseUrl = process.env.RENDER_EXTERNAL_URL || `http://localhost:${PORT}`;
+    const imageUrl = available
+      ? new URL(`/api/profile-picture/image?phone=${encodeURIComponent(phone || '')}`, baseUrl).toString()
+      : null;
+    return json(res, 200, { urlImage: imageUrl });
   }
   if (req.method === 'GET' && url.pathname === '/api/profile-picture/image') {
     return sendProfilePicture(url.searchParams.get('phone'), res);
