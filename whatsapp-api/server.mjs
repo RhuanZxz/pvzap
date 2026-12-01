@@ -9,7 +9,7 @@ const PORT = Number(process.env.PORT || 3000);
 const AUTH_DIR = process.env.AUTH_DIR || new URL('./auth/', import.meta.url).pathname;
 const KEEPALIVE_URL = process.env.KEEPALIVE_URL || process.env.RENDER_EXTERNAL_URL;
 const KEEPALIVE_INTERVAL_MS = 5 * 60 * 1000;
-const logger = P({ level: 'silent' });
+const logger = P({ level: process.env.LOG_LEVEL || 'warn' });
 let sock;
 let qrDataUrl = null;
 let status = 'starting';
@@ -74,10 +74,13 @@ async function profilePicture(phone) {
   try {
     const matches = await sock.onWhatsApp(digits);
     const jid = matches?.find((match) => match.exists)?.jid;
-    if (!jid) return null;
+    if (!jid) {
+      logger.warn({ registered: Boolean(matches?.length) }, 'WhatsApp number lookup returned no matching JID');
+      return null;
+    }
     return await sock.profilePictureUrl(jid, 'image');
   } catch (error) {
-    logger.error({ error, phone: digits }, 'Failed to fetch WhatsApp profile picture');
+    logger.warn({ error: error.message }, 'Failed to fetch WhatsApp profile picture');
     return null;
   }
 }
